@@ -682,7 +682,7 @@ function drawSet() {
   const s = adm.s;
   $("#sWa").value = s.wa || WA;
   $("#sPhone").value = s.phone || $("#phoneTop").textContent.trim();
-  $("#sFree").value = s.free || 3000;
+  $("#sFree").value = s.free || 5000;
   $("#sDemo").checked = s.demo !== false;
   $("#sPin").value = s.pin || "";
   $("#sLock").checked = s.lock !== false;
@@ -693,7 +693,7 @@ $("#pane-set").addEventListener("input", () => {
   adm.s = {
     wa: $("#sWa").value.replace(/\D/g, "") || WA,
     phone: $("#sPhone").value.trim(),
-    free: +$("#sFree").value.replace(/\D/g, "") || 3000,
+    free: +$("#sFree").value.replace(/\D/g, "") || 5000,
     demo: $("#sDemo").checked,
     pin: $("#sPin").value.trim(),
     lock: $("#sLock").checked,

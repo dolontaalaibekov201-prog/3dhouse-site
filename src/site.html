@@ -2251,7 +2251,7 @@ footer{background:#F1EFEA;color:var(--mut);border-top:1px solid var(--line)}
  <div class="items" id="items"></div>
  <div class="dfoot">
   <div class="sum"><span>Итого</span><b id="total">0 с</b></div>
-  <p class="note" id="freeNote">Доставка по Бишкеку — бесплатно от 3 000 с. По регионам считаем отдельно.</p>
+  <p class="note" id="freeNote">Доставка по Бишкеку — бесплатно от 5 000 с. По регионам считаем отдельно.</p>
   <button class="btn wide" id="toCheckout">Оформить заказ</button>
  </div>
 </aside>
@@ -2377,7 +2377,7 @@ footer{background:#F1EFEA;color:var(--mut);border-top:1px solid var(--line)}
     <div class="afields">
      <label>Номер WhatsApp (только цифры)<input id="sWa" inputmode="numeric" placeholder="996700123456"></label>
      <label>Телефон в шапке<input id="sPhone" placeholder="+996 700 12 34 56"></label>
-     <label>Бесплатная доставка от, с<input id="sFree" inputmode="numeric" placeholder="3000"></label>
+     <label>Бесплатная доставка от, с<input id="sFree" inputmode="numeric" placeholder="5000"></label>
      <label class="chk"><input type="checkbox" id="sDemo"> Показывать полосу «Демо-версия»</label>
     </div>
    </div>
@@ -4180,7 +4180,7 @@ function drawSet() {
   const s = adm.s;
   $("#sWa").value = s.wa || WA;
   $("#sPhone").value = s.phone || $("#phoneTop").textContent.trim();
-  $("#sFree").value = s.free || 3000;
+  $("#sFree").value = s.free || 5000;
   $("#sDemo").checked = s.demo !== false;
   $("#sPin").value = s.pin || "";
   $("#sLock").checked = s.lock !== false;
@@ -4191,7 +4191,7 @@ $("#pane-set").addEventListener("input", () => {
   adm.s = {
     wa: $("#sWa").value.replace(/\D/g, "") || WA,
     phone: $("#sPhone").value.trim(),
-    free: +$("#sFree").value.replace(/\D/g, "") || 3000,
+    free: +$("#sFree").value.replace(/\D/g, "") || 5000,
     demo: $("#sDemo").checked,
     pin: $("#sPin").value.trim(),
     lock: $("#sLock").checked,
