@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ИИ-монтажёр 3D House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, a shipped desktop editor
+   IDEA a non-linear editor (After Effects / Premiere) where the editor's hands are Claude's cursor
+   PICTURE the live 9:16 monitor plus a timeline that fills with clips, cuts and keyframes as you watch
+   COLOUR graphite UI, brand orange #ff7a1a for Claude and the playhead, muted clip colours per track
+   TYPE Inter for everything, tabular figures for timecode
+   LAYOUT laptop: AI panel | monitor | properties, timeline across the bottom; phone: monitor, timeline, AI, properties */
+:root{color-scheme:dark;--bg:#0e0f12;--p:#16171b;--p2:#1d1f24;--ln:#2a2d34;--ink:#e9eaee;--mu:#8b909a;--or:#ff7a1a;--v1:#3d74d6;--v2:#1f9c93;--v3:#d0802a;--a1:#3b9a5c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;height:100%;grid-template-columns:300px minmax(0,1fr) 250px;grid-template-rows:52px minmax(0,1fr) 270px;grid-template-areas:"top top top" "ai mon pr" "tl tl tl";gap:1px;background:var(--ln)}
+.top{grid-area:top;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--p)}
+.logo{font-weight:900;font-size:17px;letter-spacing:-.02em}.logo b{color:var(--or)}
+.proj{color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.btn{border:1px solid var(--ln);background:var(--p2);border-radius:8px;padding:8px 14px;min-height:36px}
+.btn:hover{border-color:#3a3e47}.btn:focus-visible,.clip:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.btn.or{background:var(--or);border-color:var(--or);color:#1a0d02;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.exp{position:relative;overflow:hidden}.exp i{position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,255,255,.25)}
+.ai{grid-area:ai;background:var(--p);display:flex;flex-direction:column}
+.ph{padding:12px 14px;border-bottom:1px solid var(--ln);font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mu)}.dot.on{background:var(--or);box-shadow:0 0 10px var(--or);animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.35}}
+.chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
+.msg.me{align-self:flex-end;background:#2a1a0e;border-color:#5a3214;max-width:90%}
+.who{font-size:12px;color:var(--mu);margin-bottom:4px}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:20px 1fr;gap:6px;color:var(--mu)}
+.steps li.run{color:var(--ink)}.steps li.ok{color:#c9ccd3}
+.ic{width:16px;height:16px;margin-top:2px;border-radius:50%;border:2px solid #3a3e47}
+.run .ic{border-color:var(--or);border-top-color:transparent;animation:rot .8s linear infinite}
+.ok .ic{border:0;background:var(--a1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E")}
+@keyframes rot{to{transform:rotate(1turn)}}
+.think{font-size:13px;color:var(--or);min-height:20px;margin-top:8px}
+.inp{display:flex;gap:8px;padding:12px;border-top:1px solid var(--ln)}
+.inp textarea{flex:1;resize:none;height:64px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;color:var(--ink);font:15px/1.4 Inter,sans-serif;padding:8px 10px}
+.note{font-size:12px;color:var(--mu);padding:0 14px 12px}
+.mon{grid-area:mon;background:#08090b;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px;position:relative}
+.scr{position:relative;flex:1;min-height:0;aspect-ratio:9/16;max-width:100%;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--ln)}
+.scr canvas{width:100%;height:100%;display:block;background:#000}
+.go{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,9,11,.55)}
+.go[hidden]{display:none}
+.tr{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.tc{color:var(--mu);min-width:120px;text-align:center}
+.pr{grid-area:pr;background:var(--p);overflow:auto}
+.bin{display:grid;gap:6px;padding:10px 12px}
+.it{display:flex;align-items:center;gap:8px;padding:6px;border-radius:8px;border:1px solid transparent}
+.it.hi{border-color:var(--or);background:#24170d}
+.th{width:34px;height:34px;border-radius:6px;background:#222 center/cover;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800}
+.it small{display:block;color:var(--mu)}
+.props{padding:10px 12px;display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ln);padding-bottom:6px}
+.row span:last-child{font-variant-numeric:tabular-nums;color:var(--or);white-space:nowrap}
+.tl{grid-area:tl;background:var(--p);display:flex;flex-direction:column}
+.tlh{display:flex;align-items:center;gap:10px;padding:6px 12px;border-bottom:1px solid var(--ln);font-size:13px;color:var(--mu)}
+.tool{padding:4px 10px;border-radius:6px;border:1px solid var(--ln)}.tool.on{border-color:var(--or);color:var(--or)}
+.grid{position:relative;flex:1;display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:26px repeat(4,minmax(0,1fr));overflow:hidden}
+.lab{display:flex;align-items:center;padding-left:12px;font-size:12px;font-weight:600;color:var(--mu);border-bottom:1px solid var(--ln);border-right:1px solid var(--ln)}
+.trk{position:relative;border-bottom:1px solid var(--ln);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/11 - 1px),#1c1e23 calc(100%/11 - 1px) calc(100%/11))}
+.rul{position:relative;border-bottom:1px solid var(--ln);cursor:pointer;font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+.rul span{position:absolute;top:4px;transform:translateX(3px)}
+.clip{position:absolute;top:5px;bottom:5px;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px rgba(255,255,255,.15)}
+.clip.sel{outline:2px solid #fff;outline-offset:-1px}
+.clip.dead{background:#7a2323!important;opacity:.2;transition:opacity .6s}
+.c-v1{background:var(--v1)}.c-v2{background:var(--v2)}.c-v3{background:var(--v3)}.c-a1{background:#1f3b29;color:#bfe8cc}
+.kf{position:absolute;bottom:5px;width:10px;height:10px;background:#ffd25c;transform:translateX(-5px) rotate(45deg);border:1px solid #6b4a00}
+.wave{position:absolute;inset:18px 0 2px;width:100%;height:calc(100% - 20px)}
+.mk{position:absolute;top:0;bottom:0;width:2px;background:#ffd25c;opacity:.8}
+.ph2{position:absolute;top:0;bottom:0;width:2px;background:var(--or);pointer-events:none;z-index:3}
+.ph2::before{content:"";position:absolute;top:0;left:-6px;border:7px solid transparent;border-top-color:var(--or)}
+.cut{position:absolute;top:0;bottom:0;width:2px;background:#ff3b3b;box-shadow:0 0 12px #ff3b3b;z-index:4;pointer-events:none}
+.hint[hidden]{display:none}
+.hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:13px;pointer-events:none}
+.cur{position:fixed;left:-60px;top:-60px;z-index:50;pointer-events:none;transition:left .7s cubic-bezier(.5,0,.2,1),top .7s cubic-bezier(.5,0,.2,1)}
+.cur em{position:absolute;left:16px;top:20px;background:var(--or);color:#1a0d02;font:700 12px Inter,sans-serif;font-style:normal;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.cur.clk::after{content:"";position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--or);animation:rp .4s ease-out forwards}
+@keyframes rp{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.ghost{position:fixed;z-index:49;pointer-events:none;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;color:#fff;opacity:.85;transition:left .7s cubic-bezier(.5,0,.2,1),top .7s cubic-bezier(.5,0,.2,1)}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:52px minmax(420px,1fr) 260px auto;grid-template-areas:"top top" "mon ai" "tl tl" "pr pr"}html,body{height:auto}}
+@media(max-width:640px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:52px 58svh 250px auto auto;grid-template-areas:"top" "mon" "tl" "ai" "pr"}.proj{display:none}.chat{max-height:360px}.grid{grid-template-columns:44px minmax(0,1fr)}.lab{padding-left:8px}.tlh .tool{display:none}}
+@media(prefers-reduced-motion:reduce){.cur,.ghost{transition:none}.dot.on,.run .ic{animation:none}}
+</style></head>
+<body>
+<div class="app">
+  <header class="top"><div class="logo"><b>3D</b> House Studio</div><div class="proj">Сторис «Спасибо, нас 4 000» · 1080×1920 · 30 к/с</div><div class="sp"></div>
+    <button class="btn" id="spd" title="Скорость работы ИИ">ИИ ×1</button>
+    <button class="btn or exp" id="exp" disabled><i id="expb"></i><span id="expt">Экспорт</span></button></header>
+  <section class="ai"><div class="ph"><span class="dot" id="dot"></span>Claude · монтажёр</div>
+    <div class="chat" id="chat">
+      <div class="msg me"><div class="who">Вы</div><span id="umsg">Сделай сторис: спасибо, нас теперь 4000. Используй скрин профиля, наезд на подписчиков, конфетти, в конце кнопку «ПРИНТЕР в директ». Музыка под бит.</span></div>
+      <div class="msg" id="amsg" hidden><div class="who">Claude</div><div id="atxt">Принял. Собираю монтаж, смотрите на таймлайн.</div><ol class="steps" id="steps"></ol><div class="think" id="think"></div></div>
+    </div>
+    <div class="inp"><textarea id="prm" aria-label="Задача для ИИ">Сделай сторис: спасибо, нас теперь 4000. Используй скрин профиля, наезд на подписчиков, конфетти, в конце кнопку «ПРИНТЕР в директ». Музыка под бит.</textarea><button class="btn or" id="send">Монтировать</button></div>
+    <div class="note">Прототип: шаги монтажа записаны заранее. В рабочей версии их составит Claude по вашему тексту.</div>
+  </section>
+  <main class="mon"><div class="scr" id="scr"><canvas id="c" width="540" height="960"></canvas><div class="go" id="go"><button class="btn or" id="start" style="padding:14px 22px;font-size:16px">▶ Запустить ИИ-монтаж</button></div></div>
+    <div class="tr"><button class="btn" id="play" aria-label="Пуск">▶</button><span class="tc" id="tc">00:00:00 / 00:11:00</span><button class="btn" id="home" aria-label="В начало">⏮</button></div></main>
+  <aside class="pr"><div class="ph">Медиа</div><div class="bin" id="bin">
+      <div class="it" id="b-shot"><div class="th" style="background-image:url(shot.jpg)"></div><div>Скрин профиля.jpg<small>1080×2400</small></div></div>
+      <div class="it" id="b-txt"><div class="th" style="background:#173d3a">Aa</div><div>Шрифт Inter Black<small>текстовые слои</small></div></div>
+      <div class="it" id="b-mus"><div class="th" style="background:#1f3b29">♫</div><div>Трек «4000».mp3<small>120 BPM · 11 с</small></div></div>
+    </div><div class="ph">Свойства</div><div class="props" id="props"><div class="row"><span>Слой</span><span id="pl">—</span></div><div class="row"><span>Масштаб</span><span id="ps">—</span></div><div class="row"><span>Прозрачность</span><span id="po">—</span></div><div class="row"><span>Ключевые кадры</span><span id="pk">—</span></div></div></aside>
+  <section class="tl"><div class="tlh"><span>Таймлайн</span><span class="tool on" id="t-sel">Выделение</span><span class="tool" id="t-raz">Лезвие</span><span class="tool" id="t-pen">Ключи</span></div>
+    <div class="grid" id="grid">
+      <div class="lab" style="border-bottom-color:var(--ln)"></div><div class="rul" id="rul"></div>
+      <div class="lab">V3 FX</div><div class="trk" id="tr-v3"></div>
+      <div class="lab">V2 Текст</div><div class="trk" id="tr-v2"></div>
+      <div class="lab">V1 Видео</div><div class="trk" id="tr-v1"></div>
+      <div class="lab">A1 Звук</div><div class="trk" id="tr-a1"></div>
+      <div class="hint" id="hint">Здесь ИИ соберёт монтаж</div>
+    </div></section>
+</div>
+<div class="cur" id="cur"><svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2l16 11-7 1.5L7 23z" fill="#ff7a1a" stroke="#1a0d02" stroke-width="1.5"/></svg><em>Claude</em></div>
+<audio id="aud" src="music.mp3" preload="auto"></audio>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DUR=11,W=1080,H=1920,cv=$('c'),x=cv.getContext('2d');
+const OR='#ff7a1a',OR2='#ffb347',RED='#e8322b';
+const F={shot:0,zoom:0,box:0,conf:0,end:0,print:0,cta:0,music:0};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const snow=[...Array(140)].map(()=>({x:rnd()*W,y:rnd()*H,r:1.5+rnd()*4.5,s:40+rnd()*110,w:rnd()*6.28,a:.25+rnd()*.6}));
+const conf=[...Array(220)].map(()=>{const a=rnd()*6.283,sp=600+rnd()*1500;return{vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-700,c:[OR,OR2,'#fff',RED,'#ffd23f'][Math.floor(rnd()*5)],w:10+rnd()*16,h:6+rnd()*10,rot:rnd()*6,vr:-10+rnd()*20}});
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),eo=t=>1-Math.pow(1-t,3),eox=t=>t>=1?1:1-Math.pow(2,-10*t);
+const back=t=>{const s=1.70158;t-=1;return t*t*((s+1)*t+s)+1},P=(t,a,b)=>cl((t-a)/(b-a));
+const PV={l:'—',s:'—',o:'—'};
+function txt(s,X,Y,font,fill,al=1,sc=1,ls=0){x.save();x.globalAlpha=al;x.translate(X,Y);x.scale(sc,sc);x.font=font;x.textAlign='center';x.textBaseline='middle';x.letterSpacing=ls+'px';x.fillStyle=fill;x.fillText(s,0,0);x.restore()}
+function grad(y0,y1){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,OR2);g.addColorStop(.55,OR);g.addColorStop(1,RED);return g}
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
+function bg(t){const g=x.createRadialGradient(W/2,900,50,W/2,900,1300);g.addColorStop(0,'#2a1a10');g.addColorStop(.45,'#12141b');g.addColorStop(1,'#07080b');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(const f of snow){const y=(f.y+t*f.s)%(H+20)-10,X=f.x+Math.sin(t*1.2+f.w)*18;x.globalAlpha=f.a;x.fillStyle='#fff';x.beginPath();x.arc(X,y,f.r,0,7);x.fill()}x.globalAlpha=1}
+function confetti(dt,cy){for(const p of conf){const X=W/2+p.vx*dt*.55,Y=cy+p.vy*dt*.55+900*dt*dt;if(Y>H+40)continue;x.save();x.globalAlpha=cl(1.6-dt*.25);x.translate(X,Y);x.rotate(p.rot+p.vr*dt);x.scale(1,Math.cos(dt*8+p.rot));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}}
+const off=document.createElement('canvas');off.width=W;off.height=300;const o=off.getContext('2d');
+function renderEnd(t){
+  bg(t);const hit=P(t,3,3.6);
+  x.save();x.globalAlpha=.55*(1-hit)+.18;const gg=x.createRadialGradient(W/2,920,0,W/2,920,700);gg.addColorStop(0,OR);gg.addColorStop(1,'rgba(255,122,26,0)');x.fillStyle=gg;x.fillRect(0,0,W,H);x.restore();
+  x.save();rr(W/2-250,250,500,92,46);x.fillStyle='rgba(255,255,255,.07)';x.fill();x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.stroke();x.restore();
+  txt('3D',W/2-165,297,'900 46px Inter',grad(270,325));txt('HOUSE · БИШКЕК',W/2+40,297,'800 30px Inter','#fff',1,1,3);
+  const pop=t<3.45?1+.18*Math.sin(Math.PI*cl((t-3)/.45)):1,fl=Math.sin(t*2)*6;
+  x.save();x.shadowColor='rgba(255,122,26,.55)';x.shadowBlur=60;txt('4 000',W/2,920+fl,'900 290px Inter',grad(800,1040),1,pop,-8);x.restore();
+  txt('ПОДПИСЧИКОВ',W/2,1100+fl,'800 44px Inter','rgba(255,255,255,.85)',1,1,14);
+  if(F.conf)confetti(t-3,920);
+  const pp=F.print?P(t,3.3,5.0):1;
+  o.clearRect(0,0,W,300);o.font='900 165px Inter';o.textAlign='center';o.textBaseline='middle';o.letterSpacing='-4px';o.fillStyle='#fff';o.fillText('СПАСИБО!',W/2,160);
+  o.globalCompositeOperation='source-atop';o.fillStyle='rgba(0,0,0,.13)';for(let y=0;y<300;y+=9)o.fillRect(0,y,W,3);o.globalCompositeOperation='source-over';
+  const cut=250-190*pp,Y0=560;if(pp>0)x.drawImage(off,0,cut,W,300-cut,0,Y0-150+cut,W,300-cut);
+  if(pp>0&&pp<1){const nx=W/2+Math.sin(t*22)*400,ny=Y0-150+cut;x.fillStyle=OR2;x.fillRect(Math.min(W/2,nx),ny-3,Math.abs(nx-W/2),5);
+    x.save();x.translate(nx,ny);x.fillStyle='#3a3f4b';rr(-55,-150,110,90,14);x.fill();x.fillStyle='#c9ced8';x.beginPath();x.moveTo(-22,-60);x.lineTo(22,-60);x.lineTo(8,-8);x.lineTo(-8,-8);x.fill();
+    const tg=x.createRadialGradient(0,-4,0,0,-4,40);tg.addColorStop(0,'rgba(255,200,120,1)');tg.addColorStop(1,'rgba(255,122,26,0)');x.fillStyle=tg;x.beginPath();x.arc(0,-4,40,0,7);x.fill();x.restore()}
+  PV.l='Сцена «Спасибо»';PV.s=(100*pop).toFixed(0)+'%';PV.o='100%';
+  if(!F.cta)return;
+  const s1=eo(P(t,5,5.6));txt('Нас уже 4 000 — это вы',W/2,1235+(1-s1)*40,'700 54px Inter','#fff',s1);txt('Спасибо, что печатаете с нами!',W/2,1305+(1-s1)*40,'500 42px Inter','rgba(255,255,255,.7)',s1);
+  const s2=back(P(t,6,6.7)),a2=P(t,6,6.3);
+  if(a2>0){x.save();x.globalAlpha=a2;x.translate(W/2,1490);x.scale(.85+.15*s2,.85+.15*s2);rr(-430,-120,860,240,40);const cg=x.createLinearGradient(-430,0,430,0);cg.addColorStop(0,OR);cg.addColorStop(1,RED);x.fillStyle=cg;x.fill();
+    txt('Напишите «ПРИНТЕР» в директ',0,-38,'800 46px Inter','#fff');txt('подберём модель под ваши задачи',0,28,'500 36px Inter','rgba(255,255,255,.92)');x.restore()}
+  const s3=eo(P(t,6.6,7.2));txt('Туголбай Ата 32б  ·  3dhouse.kg',W/2,1660+(1-s3)*30,'600 36px Inter','rgba(255,255,255,.75)',s3);
+}
+const img=new Image();img.src='shot.jpg';
+const CROP=95,SW=900,SH=2000-CROP,K=1680/SH,CW=SW*K,CH=SH*K,CX=(W-CW)/2,CY=150,FX=CX+584*K,FY=CY+(362-CROP)*K;
+function render(t){
+  x.setTransform(.5,0,0,.5,0,0);
+  if(t>=4){if(F.end)renderEnd(t-.6);else{x.fillStyle='#000';x.fillRect(0,0,W,H);txt('нет клипа',W/2,H/2,'600 44px Inter','#444');PV.l='—';PV.s='—';PV.o='—'}return}
+  bg(t);if(!F.shot){PV.l='—';PV.s='—';PV.o='—';return}
+  const intro=eo(P(t,0,.8)),zp=F.zoom?P(t,.9,2.6):0,ze=zp<.5?4*zp**3:1-Math.pow(-2*zp+2,3)/2,out=F.end?P(t,3.3,4):0,oe=out*out;
+  const z=(.92+.08*intro)*(1+2.3*ze)*(1+3*oe),m=Math.min(1,ze+oe),cx=W/2+(FX-W/2)*m,cy=H/2+(FY-H/2)*m;
+  PV.l='Скрин профиля';PV.s=(z*100).toFixed(0)+'%';PV.o=Math.round(intro*(1-out)*100)+'%';
+  x.save();x.globalAlpha=intro*(1-out);x.translate(W/2,H/2+(1-intro)*200);x.scale(z,z);x.translate(-cx,-cy);
+  x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=60;rr(CX,CY,CW,CH,36);x.fillStyle='#000';x.fill();x.shadowBlur=0;
+  x.save();rr(CX,CY,CW,CH,36);x.clip();if(img.complete)x.drawImage(img,0,CROP*1.2,SW*1.2,SH*1.2,CX,CY,CW,CH);
+  const hl=F.box?P(t,2.4,3):0,bx=CX+482*K,by=CY+(312-CROP)*K,bw=210*K,bh=105*K;
+  if(hl>0){x.fillStyle=`rgba(0,0,0,${.7*hl})`;x.beginPath();x.rect(CX,CY,CW,CH);x.roundRect(bx,by,bw,bh,16*K);x.fill('evenodd')}x.restore();
+  if(hl>0){x.save();x.strokeStyle=OR;x.lineWidth=5*K;x.shadowColor=OR;x.shadowBlur=25;const per=2*(bw+bh);x.setLineDash([per*hl,per]);rr(bx,by,bw,bh,16*K);x.stroke();x.restore()}
+  x.restore();
+  const cap=F.box?eo(P(t,2.7,3.1))*(1-P(t,3.3,3.6)):0;
+  if(cap>0){x.save();x.globalAlpha=cap*.85;rr(W/2-400,1310,800,290,40);x.fillStyle='#0b0c10';x.fill();x.restore();txt('4 000+',W/2,1420+(1-cap)*40,'900 150px Inter',grad(1350,1490),cap,1,-4);txt('нас уже больше 4 тысяч!',W/2,1540+(1-cap)*40,'800 52px Inter','#fff',cap)}
+  if(F.conf&&t>3)confetti(t-3,900);
+  const fl=F.end?Math.max(0,1-Math.abs(t-3.85)/.15):0;if(fl>0){x.globalAlpha=fl*.8;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.globalAlpha=1}
+}
+// ---- timeline
+let clips=[],marks=[],sel=null,wave=null,T=0,playing=false,stopAt=null,stopRes=null,speed=1,last=0;
+const rul=$('rul');rul.innerHTML=[...Array(DUR)].map((_,i)=>`<span style="left:${i/DUR*100}%">${i}с</span>`).join('');
+const ph=document.createElement('div');ph.className='ph2';$('grid').appendChild(ph);
+function waveSvg(){if(!wave)return'';const n=wave.length;return`<svg class="wave" viewBox="0 0 ${n} 40" preserveAspectRatio="none">${wave.map((v,i)=>`<rect x="${i}" y="${20-v*19}" width=".7" height="${v*38+.5}" fill="#7fd39a"/>`).join('')}</svg>`}
+function drawTL(){
+  for(const tr of['v1','v2','v3','a1']){$('tr-'+tr).innerHTML=clips.filter(c=>c.tr===tr).map(c=>{const w=c.e-c.s;
+    return`<div class="clip c-${tr}${c.dead?' dead':''}${sel===c?' sel':''}" style="left:${c.s/DUR*100}%;width:${w/DUR*100}%">${tr==='a1'?waveSvg():''}<span style="position:relative">${c.n}</span>${c.kf.map(k=>`<i class="kf" style="left:${(k-c.s)/w*100}%"></i>`).join('')}</div>`}).join('')+marks.filter(m=>m.tr===tr).map(m=>`<i class="mk" style="left:${m.t/DUR*100}%"></i>`).join('')}
+  $('hint').hidden=clips.length>0;$('pk').textContent=sel?(sel.kf.length?sel.kf.map(k=>k.toFixed(1)+'с').join(' · '):'нет'):'—';
+}
+function tx(t,tr){const r=$('tr-'+tr).getBoundingClientRect();return{x:r.left+t/DUR*r.width,y:r.top+r.height/2}}
+const fmt=t=>{const s=Math.floor(t),f=Math.floor((t-s)*30);return`00:${String(s).padStart(2,'0')}:${String(f).padStart(2,'0')}`};
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){T+=dt;if(stopAt!=null&&T>=stopAt){T=stopAt;playing=false;stopAt=null;$('aud').pause();stopRes&&stopRes()}if(T>=DUR){T=DUR;playing=false;$('aud').pause()}}
+  render(T);ph.style.left=`calc(76px + (100% - 76px) * ${T/DUR})`;if(innerWidth<=640)ph.style.left=`calc(44px + (100% - 44px) * ${T/DUR})`;
+  $('tc').textContent=fmt(T)+' / 00:11:00';$('play').textContent=playing?'❚❚':'▶';$('pl').textContent=PV.l;$('ps').textContent=PV.s;$('po').textContent=PV.o;
+  requestAnimationFrame(frame)}
+function play(a,b){T=a;playing=true;stopAt=b;if(F.music){const au=$('aud');au.currentTime=a;au.play().catch(()=>{})}return new Promise(r=>stopRes=r)}
+rul.onclick=e=>{const r=rul.getBoundingClientRect();T=cl((e.clientX-r.left)/r.width)*DUR;if(playing&&F.music)$('aud').currentTime=T};
+$('play').onclick=()=>{if(playing){playing=false;$('aud').pause();return}if(T>=DUR-.05)T=0;stopAt=null;playing=true;if(F.music){$('aud').currentTime=T;$('aud').play().catch(()=>{})}};
+$('home').onclick=()=>{T=0;playing=false;$('aud').pause()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}});
+$('spd').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('spd').textContent='ИИ ×'+speed};
+// ---- Claude cursor
+const cur=$('cur'),sl=ms=>new Promise(r=>setTimeout(r,ms/speed));
+let cp={x:innerWidth/2,y:innerHeight/2};
+async function mv(p,ms=750){cp=p;cur.style.transitionDuration=(ms/speed/1000)+'s';cur.style.left=p.x+'px';cur.style.top=p.y+'px';await sl(ms)}
+const at=id=>{const r=$(id).getBoundingClientRect();return{x:r.left+Math.min(r.width/2,60),y:r.top+r.height/2}};
+async function clk(){cur.classList.remove('clk');void cur.offsetWidth;cur.classList.add('clk');await sl(250)}
+async function drag(from,to,label,col){await mv(from);await clk();const g=document.createElement('div');g.className='ghost';g.textContent=label;g.style.background=col;g.style.left=from.x+'px';g.style.top=from.y+'px';document.body.appendChild(g);await sl(60);g.style.transitionDuration=cur.style.transitionDuration='.8s';g.style.left=to.x+'px';g.style.top=(to.y-12)+'px';await mv(to,800);g.remove()}
+const tool=n=>{for(const k of['sel','raz','pen'])$('t-'+k).classList.toggle('on',k===n)};
+async function grow(c,from,to,ms=600){const n=12;for(let i=1;i<=n;i++){c.e=from+(to-from)*i/n;drawTL();await mv(tx(c.e,c.tr),ms/n)}}
+async function addKf(c,t){tool('pen');await mv(tx(t,c.tr));await clk();c.kf.push(t);drawTL()}
+async function typeT(s){const el=$('think');el.textContent='';for(const ch of s){el.textContent+=ch;await sl(14)}}
+const STEPS=[
+ ['Смотрю скрин: нахожу счётчик «4 001 подписчики»',async()=>{await mv(at('b-shot'));$('b-shot').classList.add('hi');await sl(700)}],
+ ['Ставлю скрин на дорожку V1',async()=>{const c={tr:'v1',s:0,e:.01,n:'Скрин профиля',kf:[]};await drag(at('b-shot'),tx(.6,'v1'),'Скрин профиля.jpg','var(--v1)');$('b-shot').classList.remove('hi');clips.push(c);sel=c;F.shot=1;await grow(c,0,6,700);tool('sel');await play(0,1.2)}],
+ ['Наезд камеры на подписчиков: ключи масштаба',async()=>{const c=clips[0];await addKf(c,.9);await addKf(c,2.6);F.zoom=1;tool('sel');await play(.6,2.8)}],
+ ['Рамка-подсветка и подпись «4 000+»',async()=>{await drag(at('b-txt'),tx(2.4,'v2'),'Рамка + «4 000+»','var(--v2)');const c={tr:'v2',s:2.4,e:2.41,n:'Рамка',kf:[]};clips.push(c);sel=c;F.box=1;await grow(c,2.41,3.6,500);await play(2.2,3.3)}],
+ ['Конфетти точно на удар, 3,0 с',async()=>{await mv(tx(3,'v3'));await clk();const c={tr:'v3',s:3,e:3.01,n:'Конфетти',kf:[]};clips.push(c);sel=c;F.conf=1;await grow(c,3.01,5,500);await play(2.8,3.8)}],
+ ['Режу скрин лезвием на 4,0 с',async()=>{tool('raz');const p=tx(4,'v1');await mv(p);const r=$('grid').getBoundingClientRect(),k=document.createElement('div');k.className='cut';k.style.left=(p.x-r.left)+'px';$('grid').appendChild(k);await clk();
+   const a=clips[0];a.e=4;const tail={tr:'v1',s:4,e:6,n:'',kf:[],dead:1};clips.push(tail);drawTL();await sl(700);clips=clips.filter(c=>c!==tail);k.remove();drawTL();tool('sel')}],
+ ['Добавляю сцену «Спасибо» и вспышку-переход',async()=>{await drag(at('b-txt'),tx(4.4,'v1'),'Сцена «Спасибо»','var(--v1)');const c={tr:'v1',s:4,e:4.01,n:'Сцена «Спасибо»',kf:[]};clips.push(c);sel=c;F.end=1;await grow(c,4.01,11,700);await play(3.2,4.6)}],
+ ['Буквы печатаются слоями, как на 3D-принтере',async()=>{const c=clips.find(c=>c.n==='Сцена «Спасибо»');await addKf(c,4.2);await addKf(c,5.6);F.print=1;tool('sel');await play(3.9,5.8)}],
+ ['Подпись и кнопка «ПРИНТЕР в директ»',async()=>{await drag(at('b-txt'),tx(6,'v2'),'Подпись + кнопка','var(--v2)');const c={tr:'v2',s:5.6,e:5.61,n:'Подпись + кнопка',kf:[]};clips.push(c);sel=c;F.cta=1;await grow(c,5.61,11,600);await play(5.4,7.6)}],
+ ['Музыка: удар совпадает с конфетти',async()=>{await drag(at('b-mus'),tx(1,'a1'),'Трек «4000».mp3','#2d6b44');const c={tr:'a1',s:0,e:.01,n:'Трек «4000» · 120 BPM',kf:[]};clips.push(c);sel=c;F.music=1;await grow(c,.01,11,800);marks.push({tr:'a1',t:3},{tr:'v3',t:3});drawTL();await sl(500)}],
+ ['Финальный просмотр со звуком',async()=>{await mv({x:innerWidth-40,y:60});sel=null;drawTL();await play(0,11)}]
+];
+let busy=false;
+async function run(){if(busy)return;busy=true;$('go').hidden=true;$('send').disabled=true;$('exp').disabled=true;
+  clips=[];marks=[];sel=null;for(const k in F)F[k]=0;T=0;drawTL();
+  $('umsg').textContent=$('prm').value.trim()||$('umsg').textContent;$('amsg').hidden=false;$('dot').classList.add('on');
+  $('steps').innerHTML=STEPS.map((s,i)=>`<li id="s${i}"><span class="ic"></span><span>${s[0]}</span></li>`).join('');
+  try{$('aud').play().then(()=>$('aud').pause()).catch(()=>{})}catch(e){}
+  for(let i=0;i<STEPS.length;i++){const li=$('s'+i);li.className='run';li.scrollIntoView({block:'nearest'});await typeT(STEPS[i][0]+'…');await STEPS[i][1]();li.className='ok'}
+  $('think').textContent='Готово: 11 с, 4 видеослоя, 1 звук. Можно экспортировать или попросить правку.';$('dot').classList.remove('on');
+  await mv({x:-60,y:-60},400);busy=false;$('send').disabled=false;$('exp').disabled=false}
+$('start').onclick=run;$('send').onclick=run;
+$('exp').onclick=async()=>{$('exp').disabled=true;const b=$('expb');for(let i=0;i<=100;i+=2){b.style.width=i+'%';$('expt').textContent='Рендер '+i+'%';await new Promise(r=>setTimeout(r,40))}$('expt').textContent='Готово · MP4 1080×1920';b.style.width='0'};
+(async()=>{try{const buf=await (await fetch('music.mp3')).arrayBuffer();const ab=await new (window.AudioContext||window.webkitAudioContext)().decodeAudioData(buf);const d=ab.getChannelData(0),n=220,st=Math.floor(d.length/n);wave=[...Array(n)].map((_,i)=>{let m=0;for(let j=i*st;j<(i+1)*st;j+=8)m=Math.max(m,Math.abs(d[j]));return m})}catch(e){wave=[...Array(220)].map((_,i)=>.3+.5*Math.abs(Math.sin(i*.9)))}drawTL()})();
+drawTL();document.fonts.load('900 100px Inter').finally(()=>{last=performance.now();requestAnimationFrame(frame)});
+addEventListener('resize',drawTL);
+}
+</script>
+</body></html>
