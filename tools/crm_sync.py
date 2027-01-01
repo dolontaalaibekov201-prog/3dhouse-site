@@ -21,7 +21,7 @@ def sect(d):
     n=(d.get('name') or '').lower()
     if d.get('category')=='Принтеры': return 'printers','printers','3D-принтер'
     if n.startswith(('хотэнд','сопло','сопла')): return 'parts','nozzles',''
-    if 'пластина' in n: return 'plates','plates',''
+    if 'пластина' in n or n.startswith(('стол ','рабочий стол')): return 'plates','plates',''
     return 'ams','ams',''
 def label(n):
     n=re.sub(r'^(Bambu Lab|Snapmaker|FlashForge)\s+','',n); out=''
@@ -55,6 +55,18 @@ for i,d in sorted(P.items(),key=lambda t:(t[1].get('name') or '',t[0])):
     b=s.find('</section>',a); j=s.rfind('</article>',a,b); assert j>a,'grid '+sec
     j+=len('</article>'); s=s[:j]+card(pid,dc,nm,dd,vis)+s[j:]
     MAP[pid]=ent; added.append('%s | %s'%(pid,nm))
+# счётчик в заголовке раздела («4 вида») — по числу карточек
+FORMS={'вид':('вид','вида','видов'),'позиц':('позиция','позиции','позиций'),'модел':('модель','модели','моделей'),'товар':('товар','товара','товаров'),'цвет':('цвет','цвета','цветов'),'материал':('материал','материала','материалов')}
+def _pl(n,f):
+    a,b=n%10,n%100
+    return f[0] if a==1 and b!=11 else (f[1] if 2<=a<=4 and not 12<=b<=14 else f[2])
+def _cnum(m_):
+    sec=s[m_.start():s.find('</section>',m_.start())]; n=sec.count('<article class="card')
+    def rep(t):
+        w=t.group(2); f=next((v for k,v in FORMS.items() if w.startswith(k)),None)
+        return t.group(1)+str(n)+' '+(_pl(n,f) if f else w)+t.group(3)
+    return re.sub(r'(<span class="cnum">)\d+ ([а-яё]+)(</span>)',rep,m_.group(0),count=1)
+s=re.sub(r'<section id="[^"]+" class="cat">.*?</div>',_cnum,s,flags=re.S)
 if added:
     s,k=re.subn(r'(/\*CRM-MAP-START\*/\s*const CRM_MAP = )\{.*?\}(;\s*/\*CRM-MAP-END\*/)',lambda m_:m_.group(1)+json.dumps(MAP,ensure_ascii=False)+m_.group(2),s,flags=re.S); assert k==1
 def plural(n):
