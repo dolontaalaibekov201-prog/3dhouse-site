@@ -65,6 +65,10 @@ ver = hashlib.sha1((css + js).encode()).hexdigest()[:8]
 
 # ---------- фото для карточек без снимка ----------
 PHOTOS = {"p2s": "/photos/p2s.jpg", "cr5": "/photos/cr5.jpg", "fblb": "/photos/fblb.jpg", "fblm": "/photos/fblm.jpg"}
+# фото для любого товара: положить файл static/photos/<код товара>.jpg (или .png/.webp) — подставится само
+for _f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "photos"))):
+    _n, _x = os.path.splitext(_f)
+    if _x.lower() in (".jpg", ".jpeg", ".png", ".webp"): PHOTOS.setdefault(_n, "/photos/" + _f)
 def _photo(m):
     art = m.group(0); pid = m.group(1)
     if pid not in PHOTOS or "<img" in art: return art
@@ -147,7 +151,11 @@ SLUG = {"a1mini": "bambu-lab-a1-mini", "a1": "bambu-lab-a1", "a1c": "bambu-lab-a
         "pla": "pla-basic", "plam": "pla-matte", "plas": "pla-silk", "petg": "petg-basic", "asa": "asa", "tpu95": "tpu-90a", "tpuams": "bambu-lab-tpu-90a",
         "fplus": "pla-plus", "fpro": "pla-pro", "ftr": "pla-translucent", "fglow": "pla-glow", "fwood": "pla-wood", "fmar": "pla-marble",
         "fgal": "pla-galaxy", "fspk": "pla-sparkle", "fpm": "petg-matte", "fps": "petg-sparkle", "fblb": "bambu-lab-pla-basic", "fblm": "bambu-lab-pla-matte"}
-CATNAME = {"printers": ("3D-принтеры", "printers"), "filament": ("Пластик для 3D-печати", "filament"), "ams": ("Аксессуары", "ams")}
+CRM_MAP = json.loads(re.search(r"const CRM_MAP = (\{.*?\});\s*/\*CRM-MAP-END", src, re.S).group(1))
+for _pid, _r in CRM_MAP.items():   # адреса страниц для товаров, добавленных из CRM автоматически
+    if _r.get("slug"): SLUG.setdefault(_pid, _r["slug"])
+assert len(set(SLUG.values())) == len(SLUG), "повтор адреса страницы"
+CATNAME = {"printers": ("3D-принтеры", "printers"), "filament": ("Пластик для 3D-печати", "filament"), "ams": ("Аксессуары", "ams"), "nozzles": ("Сопла и хотэнды", "parts"), "plates": ("Пластины", "plates")}
 CATPATH = {"printers": "/3d-printery/", "filament": "/plastik-dlya-3d-pechati/"}
 DEFCAT = "/aksessuary/"
 nf = lambda n: "{:,}".format(n).replace(",", "\u00a0")

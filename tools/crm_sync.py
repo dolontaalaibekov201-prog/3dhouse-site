@@ -10,6 +10,53 @@ s=open(src,encoding='utf-8').read()
 m=re.findall(r'/\*CRM-MAP-START\*/\s*const CRM_MAP = (\{.*?\});\s*/\*CRM-MAP-END\*/',s,flags=re.S)
 assert len(m)==1,'CRM_MAP block not found'
 MAP=json.loads(m[0])
+# ---------- авто-добавление: всё, что есть в CRM с ценой и ещё не привязано, получает карточку ----------
+import html as _h
+MINP=50   # цена ниже — похоже на ошибку в CRM, на сайт не ставим
+TR=dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя',['a','b','v','g','d','e','e','zh','z','i','j','k','l','m','n','o','p','r','s','t','u','f','h','c','ch','sh','sch','','y','','e','yu','ya']))
+def slugify(n):
+    x=''.join(TR.get(ch,ch) for ch in n.lower().replace('×','x'))
+    return re.sub(r'[^a-z0-9]+','-',x).strip('-')[:48].strip('-') or 'tovar'
+def sect(d):
+    n=(d.get('name') or '').lower()
+    if d.get('category')=='Принтеры': return 'printers','printers','3D-принтер'
+    if n.startswith(('хотэнд','сопло','сопла')): return 'parts','nozzles',''
+    if 'пластина' in n: return 'plates','plates',''
+    return 'ams','ams',''
+def label(n):
+    n=re.sub(r'^(Bambu Lab|Snapmaker|FlashForge)\s+','',n); out=''
+    for w in n.split():
+        if out and len(out)+1+len(w)>14: break
+        out=(out+' '+w).strip()
+    return out[:16].rstrip(' ,—-')
+def card(pid,cat,name,d,vis):
+    e=_h.escape
+    return ('\n<article class="card" data-pid="%s" data-cat="%s" data-name="%s">\n <div class="vis">%s</div>\n <div class="cb">\n  <h3>%s</h3>\n  <p class="d">%s</p>\n  <div class="foot">\n   <div class="pr"><b>0</b><span>сом</span></div>\n   <div class="act" data-id="%s" data-n="%s" data-p="0"></div>\n  </div>\n </div>\n</article>'
+            % (pid,cat,e((name+' '+d).strip().lower(),True),vis,e(name),e(d),pid,e(name,True)))
+docs_used={r['doc'] for r in MAP.values() if 'doc' in r}; cats_used={r['cat'] for r in MAP.values() if 'cat' in r}
+taken=set(MAP)|set(re.findall(r'data-pid="([^"]+)"',s))|{r.get('slug') for r in MAP.values()}
+added=[];skipped=[];new={}
+for i,d in sorted(P.items(),key=lambda t:(t[1].get('name') or '',t[0])):
+    pr=d.get('price') or 0; c=d.get('category') or ''; nm=(d.get('name') or '').strip()
+    if not pr>0 or not nm or i in docs_used or c in cats_used: continue
+    if pr<MINP: skipped.append('%s (%s сом)'%(nm,int(pr))); continue
+    if c.startswith('Филамент / '):
+        ser=c.split(' / ',1)[1].strip(); key=('cat',c)
+        if key in new: continue
+        base=slugify(ser); ent={'cat':c,'dd':'','n':ser}; sec,dc,dd=('filament','filament','Пластик для 3D-печати'); nm=ser
+        vis='<div class="ph spool"><span style="--c:#c9c6bf"></span></div>'
+    else:
+        key=('doc',i); base=slugify(nm); ent={'doc':i}; sec,dc,dd=sect(d)
+        vis='<div class="ph model"><span>%s</span></div>'%_h.escape(label(nm))
+    pid=base;k=2
+    while pid in taken or not re.match(r'[a-z]',pid): pid=('t-'+base) if not re.match(r'[a-z]',base) and k==2 else '%s-%d'%(base,k); k+=1
+    taken.add(pid); ent['slug']=pid; ent['auto']=1; new[key]=pid
+    a=s.find('<section id="%s" class="cat">'%sec); assert a>=0,'section '+sec
+    b=s.find('</section>',a); j=s.rfind('</article>',a,b); assert j>a,'grid '+sec
+    j+=len('</article>'); s=s[:j]+card(pid,dc,nm,dd,vis)+s[j:]
+    MAP[pid]=ent; added.append('%s | %s'%(pid,nm))
+if added:
+    s,k=re.subn(r'(/\*CRM-MAP-START\*/\s*const CRM_MAP = )\{.*?\}(;\s*/\*CRM-MAP-END\*/)',lambda m_:m_.group(1)+json.dumps(MAP,ensure_ascii=False)+m_.group(2),s,flags=re.S); assert k==1
 def plural(n):
     a,b=n%10,n%100
     return 'цвет' if a==1 and b!=11 else ('цвета' if 2<=a<=4 and not 12<=b<=14 else 'цветов')
@@ -60,3 +107,6 @@ for pid in sorted(set(out)|set(oldc)):
     a,b=oldc.get(pid),out.get(pid)
     if a!=b: print(pid,'|',(a or {}).get('p'),(a or {}).get('q'),'->',(b or {}).get('p'),(b or {}).get('q'))
 print('MISSING',miss)
+print('ADDED',len(added))
+for a in added: print('  +',a)
+print('SKIPPED_PRICE',skipped)
