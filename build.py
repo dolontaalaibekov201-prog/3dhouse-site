@@ -91,6 +91,19 @@ def _alt(m):
     return art.replace('alt=""', 'alt="%s"' % nm)
 markup = re.sub(r'<article class="card.*?</article>', _alt, markup, flags=re.S)
 markup = re.sub(r'(class="heroimg"[^>]*>\s*<img[^>]*?)alt=""', r'\1alt="3D-принтер Bambu Lab в шоуруме 3D HOUSE, Бишкек"', markup)
+# SEO: подписи (alt) к фото в «историях» принтеров: «Bambu Lab A1 mini — Скорость»
+def _pp_alt(m):
+    tpl = m.group(0); nm = re.search(r'<p class="pp-name">(.*?)</p>', tpl, re.S)
+    if not nm: return tpl
+    nm = html.unescape(re.sub(r"<[^>]+>", "", nm.group(1))).strip()
+    def _sec(s):
+        sec = s.group(0)
+        if 'alt=""' not in sec: return sec
+        eb = re.search(r'<p class="eyebrow[^"]*">(.*?)</p>', sec, re.S)
+        lab = ("%s — %s" % (nm, html.unescape(re.sub(r"<[^>]+>", "", eb.group(1))).strip())) if eb else ("%s в Бишкеке" % nm)
+        return sec.replace('alt=""', 'alt="%s"' % html.escape(lab, quote=True))
+    return re.sub(r"<section\b.*?</section>", _sec, tpl, flags=re.S)
+markup = re.sub(r'<template id="pp-[^"]+">.*?</template>', _pp_alt, markup, flags=re.S)
 
 # ---------- скорость: размеры картинок, ленивая загрузка ----------
 try:
@@ -188,7 +201,7 @@ STORE = {"@context": "https://schema.org", "@type": "Store", "@id": SITE + "/#st
          "telephone": "+" + TEL, "priceRange": "200–118000 KGS", "currenciesAccepted": "KGS",
          "address": {"@type": "PostalAddress", "streetAddress": "ул. Туголбай Ата, 32Б", "addressLocality": "Бишкек", "addressCountry": "KG"},
          "openingHoursSpecification": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:00", "closes": "20:00"},
-         "hasMap": MAPURL, "sameAs": ["https://instagram.com/3dhouse.kg"], "areaServed": {"@type": "Country", "name": "Кыргызстан"}}
+         "hasMap": MAPURL, "logo": SITE + "/cards/3dhouse-logo.png", "image": SITE + "/cards/3dhouse-logo.png", "sameAs": ["https://instagram.com/3dhouse.kg"], "areaServed": {"@type": "Country", "name": "Кыргызстан"}}
 ld = lambda o: '<script type="application/ld+json">' + json.dumps(o, ensure_ascii=False) + "</script>\n"
 WEBSITE = {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "3D HOUSE", "alternateName": ["3dhouse.kg", "3Д Хаус"], "inLanguage": "ru", "publisher": {"@id": SITE + "/#store"}}
 
@@ -309,6 +322,10 @@ for pid, k in CRM.items():
     if fil: title = "Пластик %s — купить в Бишкеке от %s сом | 3D HOUSE" % (name, nf(price))
     elif c["cat"] == "printers": title = "3D-принтер %s — купить в Бишкеке, %s сом" % (name, nf(price))
     else: title = "%s — купить в Бишкеке, %s сом | 3D HOUSE" % (name, nf(price))
+    if len(title) > 65:   # SEO: длинный заголовок Google обрезает — берём самый полный вариант до 65 знаков
+        for _t in ("%s — купить в Бишкеке, %s сом" % (name, nf(price)), "%s — %s сом, Бишкек" % (name, nf(price)), "%s — купить в Бишкеке" % name):
+            if len(_t) <= 65: title = _t; break
+        else: title = "%s — Бишкек" % name   # имя не режем: в нём размеры и тип, по ним и ищут
     lead = FDESC.get(pid) or (k.get("d") or c["d"])
     desc = "%s в Бишкеке: %s%s сом, %s. %s Шоурум 3D HOUSE, доставка по Кыргызстану за 1 день." % (
         name, "от " if fil else "", nf(price), "в наличии" if q > 0 else "под заказ", lead.rstrip(".") + ".")
@@ -649,12 +666,44 @@ open(os.path.join(dist, ".nojekyll"), "w").write("")
 open(os.path.join(dist, "yandex_ea1a9dc4360e0d48.html"), "w").write('<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n    <body>Verification: ea1a9dc4360e0d48</body>\n</html>\n')
 open(os.path.join(dist, "404.html"), "w", encoding="utf-8").write(head("Страница не найдена | 3D HOUSE", "Такой страницы нет.", "/404.html") + "<body>" + HDR +
     '<main class="wrap" style="padding:90px 22px;text-align:center"><h1 style="font-size:34px">Страница не найдена</h1><p style="color:var(--mut);margin:14px 0 26px">Возможно, товар переехал. Посмотрите каталог.</p><a class="btn" href="/">На главную</a></main>' + FTR + "</body></html>")
-# версия стилей/скрипта по итоговому содержимому — чтобы браузеры сразу брали новое оформление
+# ---------- SEO: название в карточке товара — ссылка на его страницу (и в готовой разметке, и после отрисовки скриптом) ----------
 import glob as _g
+_SL = {pid: SLUG[pid] for pid in SLUG if any(p[1] == "/catalog/%s/" % SLUG[pid] for p in pages)}
+def _card_link(m):
+    art = m.group(0); pid = m.group(1)
+    if pid not in _SL or "<h3><a " in art: return art
+    return re.sub(r"<h3>(.*?)</h3>", lambda h: '<h3><a href="/catalog/%s/">%s</a></h3>' % (_SL[pid], h.group(1)), art, count=1, flags=re.S)
+for _f in _g.glob(os.path.join(dist, "**", "*.html"), recursive=True):
+    _t = open(_f, encoding="utf-8").read()
+    _n = re.sub(r'<article class="card[^"]*" data-pid="([^"]+)".*?</article>', _card_link, _t, flags=re.S)
+    if _n != _t: open(_f, "w", encoding="utf-8").write(_n)
+_js = open(os.path.join(dist, "app.js"), encoding="utf-8").read()
+_old = '"<h3>" + it.n + "</h3>"'
+if _old in _js:
+    _js = ("window.SLUG = %s;\n" % json.dumps(_SL)) + _js.replace(_old, '"<h3>" + (window.SLUG[id] ? \'<a href="/catalog/\' + window.SLUG[id] + \'/">\' + it.n + "</a>" : it.n) + "</h3>"')
+    open(os.path.join(dist, "app.js"), "w", encoding="utf-8").write(_js)
+else: print("ВНИМАНИЕ: в app.js не найдено название карточки — ссылки добавлены только в готовую разметку")
+with open(os.path.join(dist, "style.css"), "a", encoding="utf-8") as _c:
+    _c.write("\n.card h3 a{color:inherit;text-decoration:none}.card h3 a:hover{text-decoration:underline;text-underline-offset:3px}\n")
+
+# версия стилей/скрипта по итоговому содержимому — чтобы браузеры сразу брали новое оформление
 _fv = hashlib.sha1((open(os.path.join(dist, "style.css"), encoding="utf-8").read() + open(os.path.join(dist, "app.js"), encoding="utf-8").read()).encode()).hexdigest()[:8]
 for _f in _g.glob(os.path.join(dist, "**", "*.html"), recursive=True):
     _t = open(_f, encoding="utf-8").read()
     _n = _t.replace("style.css?v=%s" % ver, "style.css?v=%s" % _fv).replace("app.js?v=%s" % ver, "app.js?v=%s" % _fv)
     if _n != _t: open(_f, "w", encoding="utf-8").write(_n)
 index = index.replace("?v=%s" % ver, "?v=%s" % _fv)
+# ---------- SEO: в карте сайта — дата, когда страница правда изменилась (а не дата сборки) ----------
+_lmf = os.path.join(root, "tools", "lastmod.json")
+try: _lm = json.load(open(_lmf, encoding="utf-8"))
+except Exception: _lm = {}
+_new = {}
+for u, pr in urls:
+    _p = os.path.join(dist, u.strip("/"), "index.html") if u != "/" else os.path.join(dist, "index.html")
+    _h = hashlib.sha1(re.sub(r"\?v=[0-9a-f]+", "", open(_p, encoding="utf-8").read()).encode()).hexdigest()[:16]
+    _o = _lm.get(u) or {}
+    _new[u] = {"h": _h, "d": _o["d"] if _o.get("h") == _h else today}
+json.dump(_new, open(_lmf, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
+open(os.path.join(dist, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    "".join("<url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n" % (SITE, u, _new[u]["d"], pr) for u, pr in urls) + "</urlset>\n")
 print("ok: %d картинок, %d страниц товаров, index %d КБ" % (len(seen), len(pages), len(index) // 1024))

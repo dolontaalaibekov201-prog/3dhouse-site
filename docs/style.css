@@ -1696,3 +1696,5 @@ body.sub .cat{padding-top:56px}
  body.sub .cat{padding-top:36px}
 }
 @media (prefers-reduced-motion:reduce){.phx-tx>*,.phx-c,.phx-sp,.phx-t,.phx-play,.phx h1::after{animation:none!important}.phx-c{clip-path:none}}
+
+.card h3 a{color:inherit;text-decoration:none}.card h3 a:hover{text-decoration:underline;text-underline-offset:3px}

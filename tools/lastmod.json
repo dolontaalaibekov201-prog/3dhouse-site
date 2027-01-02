@@ -1,0 +1,326 @@
+{
+"/": {
+"d": "2027-01-02",
+"h": "3aba08ed7f5552cd"
+},
+"/3d-printery/": {
+"d": "2027-01-02",
+"h": "aaad94ca3c334ffd"
+},
+"/aksessuary/": {
+"d": "2027-01-02",
+"h": "0f724e23d7f17b1e"
+},
+"/catalog/abs/": {
+"d": "2027-01-02",
+"h": "39bf81b92324ff99"
+},
+"/catalog/asa/": {
+"d": "2027-01-02",
+"h": "63dbfdec8bc9f297"
+},
+"/catalog/bambu-lab-a1-combo/": {
+"d": "2027-01-02",
+"h": "41776886db864297"
+},
+"/catalog/bambu-lab-a1-mini/": {
+"d": "2027-01-02",
+"h": "4d7a15c8997face5"
+},
+"/catalog/bambu-lab-a1/": {
+"d": "2027-01-02",
+"h": "45ff8aecfe6318a4"
+},
+"/catalog/bambu-lab-a2l-combo-china/": {
+"d": "2027-01-02",
+"h": "05d37b1e0514aeff"
+},
+"/catalog/bambu-lab-a2l-combo/": {
+"d": "2027-01-02",
+"h": "a72b33d093d65e72"
+},
+"/catalog/bambu-lab-ams-lite/": {
+"d": "2027-01-02",
+"h": "c60bc57b5a3c38e9"
+},
+"/catalog/bambu-lab-h2d-combo/": {
+"d": "2027-01-02",
+"h": "85847974ea26a644"
+},
+"/catalog/bambu-lab-p1s-combo/": {
+"d": "2027-01-02",
+"h": "c3af2eaf3629a65b"
+},
+"/catalog/bambu-lab-p2s-combo/": {
+"d": "2027-01-02",
+"h": "0d7f5b3fa4598154"
+},
+"/catalog/bambu-lab-p3c-combo/": {
+"d": "2027-01-02",
+"h": "ef79100d49c0434e"
+},
+"/catalog/bambu-lab-pla-basic/": {
+"d": "2027-01-02",
+"h": "d789ac64eb6f9290"
+},
+"/catalog/bambu-lab-pla-matte/": {
+"d": "2027-01-02",
+"h": "2bfd5dbdd933df7c"
+},
+"/catalog/bambu-lab-tpu-90a/": {
+"d": "2027-01-02",
+"h": "283164afae660745"
+},
+"/catalog/bambu-lab-x2d-combo/": {
+"d": "2027-01-02",
+"h": "5a9be50033ad13d4"
+},
+"/catalog/bokorezy-pc-170/": {
+"d": "2027-01-02",
+"h": "e290c83937ebfa84"
+},
+"/catalog/boks-dlya-hraneniya-filamenta-2-yarusa-prozrachn/": {
+"d": "2027-01-02",
+"h": "f5fb59076d6a7166"
+},
+"/catalog/bormashina/": {
+"d": "2027-01-02",
+"h": "c3fbb217c461c096"
+},
+"/catalog/flashforge-creator-5-pro/": {
+"d": "2027-01-02",
+"h": "9f1ffbe2c4e88de9"
+},
+"/catalog/flashforge-creator-5/": {
+"d": "2027-01-02",
+"h": "b1c8ccbb8c25d18c"
+},
+"/catalog/h3c/": {
+"d": "2027-01-02",
+"h": "635531963090f499"
+},
+"/catalog/hotend-bambu-lab-nerzhavejka-0-2-mm-tip-55/": {
+"d": "2027-01-02",
+"h": "f13db0bff16200c5"
+},
+"/catalog/hotend-bambu-lab-nerzhavejka-0-2-mm-tip-83/": {
+"d": "2027-01-02",
+"h": "e14811e98a4524ae"
+},
+"/catalog/hotend-bambu-lab-zakalennaya-stal-0-4-mm-tip-83/": {
+"d": "2027-01-02",
+"h": "124f679a88d6303c"
+},
+"/catalog/hotend-bambu-lab-zakalennaya-stal-0-6-mm-tip-55/": {
+"d": "2027-01-02",
+"h": "0ac6626087269735"
+},
+"/catalog/hotend-bambu-lab-zakalennaya-stal-0-6-mm-tip-83/": {
+"d": "2027-01-02",
+"h": "ce5faa7d1358c62d"
+},
+"/catalog/hotend-bambu-lab-zakalennaya-stal-0-8-mm-tip-55/": {
+"d": "2027-01-02",
+"h": "8c5211f96f498aff"
+},
+"/catalog/hotend-u1-phaetus-liber-high-flow-0-4-mm/": {
+"d": "2027-01-02",
+"h": "4d73d584b771a66c"
+},
+"/catalog/hotend-u1-stalnoj-0-4-mm/": {
+"d": "2027-01-02",
+"h": "08de24ccf7af0b6e"
+},
+"/catalog/hotend-u1-zakalennaya-stal-0-4-mm/": {
+"d": "2027-01-02",
+"h": "3dd1d19facb22ff2"
+},
+"/catalog/kabel-4-pin-6-pin-bufer-ams-bambu-lab/": {
+"d": "2027-01-02",
+"h": "24e7bb94af0d2c1e"
+},
+"/catalog/kabel-6-pin-ams-hub-bambu-lab/": {
+"d": "2027-01-02",
+"h": "c5afaff98249bc83"
+},
+"/catalog/kabel-usb-c-dlya-bambu-lab-x2d/": {
+"d": "2027-01-02",
+"h": "0903ecdd4974e4df"
+},
+"/catalog/klej-dlya-3d-pechati/": {
+"d": "2027-01-02",
+"h": "5651948d0c0f3ef0"
+},
+"/catalog/komplekt-ochistki-sopla-bambu-lab-x1-p1-x3/": {
+"d": "2027-01-02",
+"h": "6c9438b147b3950c"
+},
+"/catalog/led-svetilnik-usb-5v-60-mm-3-cveta-dimmer-4-knop/": {
+"d": "2027-01-02",
+"h": "47a159d5503791c7"
+},
+"/catalog/led-svetilnik-usb-5v-60-mm-3-cveta-vyklyuchatel/": {
+"d": "2027-01-02",
+"h": "72257349d2a8565f"
+},
+"/catalog/led-svetilnik-usb-5v-kruglyj-60-mm/": {
+"d": "2027-01-02",
+"h": "4a042fe8978bb178"
+},
+"/catalog/lezviya-dlya-skrebka-rabochego-stola-bambu-lab-k/": {
+"d": "2027-01-02",
+"h": "edb6cdb14aa63827"
+},
+"/catalog/nozh-otreza-filamenta-bambu-lab-h2d/": {
+"d": "2027-01-02",
+"h": "e598ecf5af0599df"
+},
+"/catalog/nozh-otreza-v-golove-bambu-lab-x3/": {
+"d": "2027-01-02",
+"h": "5bfb4c7b85610853"
+},
+"/catalog/pei-plastina-dvustoronnyaya-257x257-dlya-bambu-a/": {
+"d": "2027-01-02",
+"h": "72f2a90d68466b06"
+},
+"/catalog/pei-plastina-dvustoronnyaya-dlya-bambu-a2l-h2c-d/": {
+"d": "2027-01-02",
+"h": "dd6cb16d7a453b8a"
+},
+"/catalog/petg-basic/": {
+"d": "2027-01-02",
+"h": "4a3bd2efeef49114"
+},
+"/catalog/petg-matte/": {
+"d": "2027-01-02",
+"h": "1ee73018028a6acd"
+},
+"/catalog/petg-sparkle/": {
+"d": "2027-01-02",
+"h": "90e05f704e614864"
+},
+"/catalog/petg-translucent/": {
+"d": "2027-01-02",
+"h": "e1597b35cb2a2783"
+},
+"/catalog/pla-basic/": {
+"d": "2027-01-02",
+"h": "71232debfa39455b"
+},
+"/catalog/pla-galaxy/": {
+"d": "2027-01-02",
+"h": "f7045702ae5840a2"
+},
+"/catalog/pla-glow/": {
+"d": "2027-01-02",
+"h": "13fb5ff0bc78fe99"
+},
+"/catalog/pla-marble/": {
+"d": "2027-01-02",
+"h": "16bd1555bf0dd682"
+},
+"/catalog/pla-matte/": {
+"d": "2027-01-02",
+"h": "b854435df1fe0f67"
+},
+"/catalog/pla-plus/": {
+"d": "2027-01-02",
+"h": "ebe2ba7ca3f3b184"
+},
+"/catalog/pla-pro/": {
+"d": "2027-01-02",
+"h": "296c3cdd185da723"
+},
+"/catalog/pla-silk/": {
+"d": "2027-01-02",
+"h": "c6232fb57389efd4"
+},
+"/catalog/pla-sparkle/": {
+"d": "2027-01-02",
+"h": "03371a4c1a6d16f5"
+},
+"/catalog/pla-translucent/": {
+"d": "2027-01-02",
+"h": "536b5d7babd9673c"
+},
+"/catalog/pla-wood/": {
+"d": "2027-01-02",
+"h": "ba62400d7843618b"
+},
+"/catalog/podarochnyj-sertifikat/": {
+"d": "2027-01-02",
+"h": "7db53a638fd1b8ae"
+},
+"/catalog/razvetvitel-trubki-podachi-filamenta-bambu-lab/": {
+"d": "2027-01-02",
+"h": "0bb81dff1d9942bc"
+},
+"/catalog/shesterni-ekstrudera-bambu-lab-zakalennaya-stal/": {
+"d": "2027-01-02",
+"h": "f05d4e468bf0bba4"
+},
+"/catalog/snapmaker-u1-verhnyaya-kryshka-top-cover/": {
+"d": "2027-01-02",
+"h": "79489ff015f4b473"
+},
+"/catalog/snapmaker-u1/": {
+"d": "2027-01-02",
+"h": "981f9514516c975c"
+},
+"/catalog/stol-dlya-a1/": {
+"d": "2027-01-02",
+"h": "6bb4037e187d7240"
+},
+"/catalog/stol-dlya-a2l/": {
+"d": "2027-01-02",
+"h": "3bb41eceddf744d4"
+},
+"/catalog/sushilka-dlya-filamenta/": {
+"d": "2027-01-02",
+"h": "09c17a1c0cafd692"
+},
+"/catalog/termogigrometr-kruglyj-vstraivaemyj-45x14-mm-bam/": {
+"d": "2027-01-02",
+"h": "c743eccdd120cdef"
+},
+"/catalog/termokozhuh-dlya-3d-printera-58x80x58-sm-s-vytya/": {
+"d": "2027-01-02",
+"h": "dd4274fdb3efbe1b"
+},
+"/catalog/termokozhuh-dlya-3d-printera-69x56x64-sm/": {
+"d": "2027-01-02",
+"h": "c0ba1d2be6215fde"
+},
+"/catalog/tpu-90a/": {
+"d": "2027-01-02",
+"h": "95523a32adc7ffd2"
+},
+"/catalog/trubka-ptfe-263-mm-belaya-dlya-ams-ht-bambu-lab/": {
+"d": "2027-01-02",
+"h": "8391181fa45516e0"
+},
+"/dlya-biznesa/": {
+"d": "2027-01-02",
+"h": "22146bb8b4b3b57c"
+},
+"/kontakty/": {
+"d": "2027-01-02",
+"h": "5e3c8228de228aa1"
+},
+"/plastik-dlya-3d-pechati/": {
+"d": "2027-01-02",
+"h": "16ccd8a85f54ca71"
+},
+"/servis/": {
+"d": "2027-01-02",
+"h": "099640a5535bc43c"
+},
+"/videouroki/": {
+"d": "2027-01-02",
+"h": "74851b21dbbd1f63"
+},
+"/voprosy/": {
+"d": "2027-01-02",
+"h": "2e2d8a458cafdc58"
+}
+}
